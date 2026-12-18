@@ -2,9 +2,9 @@
 <style>
 body{margin:0;height:100dvh;background:radial-gradient(ellipse at 50% 100%,#ac63cc,#42388d 48%,#100e36 96%);color:white;text-align:center;font:bold 18px system-ui;overflow:hidden;touch-action:none;user-select:none}
 canvas,main{position:absolute;inset:0}main{pointer-events:none;z-index:2}header{display:flex;justify-content:space-between;padding:2vh 4vw;align-items:center}b,button{border:1px solid #ffffff44;padding:10px 18px;border-radius:30px;background:#191545cc;color:white;font:inherit}button{cursor:pointer;pointer-events:auto}section{position:absolute;top:17%;width:100%;text-shadow:0 4px 10px #271065}h1{font-size:clamp(32px,7vw,72px);margin:1vh 0;letter-spacing:.04em;color:#fff3b7;text-shadow:0 5px #c4537a,0 9px 20px #291658}p{font-size:clamp(16px,2.5vw,22px)}#play{background:#ffdc57;color:#35204b;box-shadow:0 6px #ed8550;font-size:24px;padding:12px 42px}#play:active{transform:translateY(4px)}#msg{color:#fff293;font-size:26px;text-shadow:0 2px 6px #321145}#bar{height:5px;background:#67ffe5;width:100%}#tip{position:absolute;bottom:3%;width:100%;font-size:15px}i{position:absolute;pointer-events:none;color:#ffe469;font-size:26px;text-shadow:0 2px #732350;animation:up .75s forwards}@keyframes up{to{transform:translateY(-70px);opacity:0}}
-#mission{font-size:14px;color:#a6fff4}#msg{font-size:clamp(15px,3vw,23px);margin-top:6px}#tip{font-size:clamp(13px,2.4vw,17px)}@media(max-width:530px){header{font-size:15px}b,button{padding:8px 12px}p{font-size:14px}h1{font-size:29px}}@media(max-height:520px){section{top:13%}h1{font-size:26px}p{margin:4px}#play{font-size:18px;padding:6px 20px}header{padding:1vh 4vw;font-size:14px}#tip{bottom:1%}}</style>
-<main><div id="bar"></div><header><b id="score">⭐ 0</b><span id="clock">三关挑战</span><button id="sound">音效 开</button></header><div id="mission"></div><div id="msg"></div>
-<section><h1>小兔接星星</h1><p>左右移动接星星，每关拿到 15 分就有奖牌！</p><button id="play">开始玩</button></section><div id="tip">移动鼠标 · 手指滑动 · 方向键</div></main>
+#mission{font-size:14px;color:#a6fff4}#msg{font-size:clamp(15px,3vw,23px);margin-top:6px}#tip{font-size:clamp(13px,2.4vw,17px)}@media(max-width:530px){header{font-size:15px}b,button{padding:8px 12px}p{font-size:14px}h1{font-size:29px}}@media(max-height:520px){section{top:13%}h1{font-size:26px}p{margin:4px}#play{font-size:18px;padding:6px 20px}header{padding:1vh 4vw;font-size:14px}#tip{bottom:1%}}#rush{background:#772565;border:2px solid #ff91cc;font-size:17px;padding:13px 16px}#rush[hidden]{display:none}@media(max-width:460px){#play,#rush{font-size:17px;padding:11px 13px}#mission{font-size:12px}}</style>
+<main><div id="bar"></div><header><b id="score">⭐ 0</b><span id="clock">六关挑战</span><button id="sound">音效 开</button></header><div id="mission"></div><div id="msg"></div>
+<section><h1>小兔接星星</h1><p>左右移动接星星，挑战两大魔王！</p><button id="play">开始玩</button> <button id="rush">直达 Boss 战</button></section><div id="tip">移动鼠标 · 手指滑动 · 方向键</div></main>
 <script>const exports={};(function(){/**
  * @license
  * Copyright 2010-2025 Three.js Authors
@@ -77477,7 +77477,10 @@ for(let j of [-1,1]){let planet=mesh(ball,j<0?0xf786ba:0x50ccff);planet.position
 const stages=[
  ['糖果星湾','#be61be','#44378e','接粉星得 5 分，接彩虹自动吸星'],
  ['冰晶峡谷','#38c9cb','#154380','蓝水晶保护连击，躲开红色刺球'],
- ['金色流星雨','#ff8656','#802969','接金环得双倍分，最后 6 秒星星大爆发']
+ ['金色流星雨','#ff8656','#802969','接金环得双倍分，最后 6 秒星星大爆发'],
+ ['大钳王','#fc6e50','#712052','躲开红球，接金环开启三连发'],
+ ['极光隧道','#2befba','#175181','沿着波浪接星星，注意两侧刺球'],
+ ['暗翼魔王','#dd2574','#421471','避开红色光柱，蓝水晶可以挡一次攻击']
 ]
 let level=0,shield=0,doubleTime=0,notice=0,caption='',stageScore=0,medals=0
 const aura=mesh(new T.TorusGeometry(2.38,.055,10,60),0x69ffff,ship)
@@ -77490,22 +77493,32 @@ function nextStage(index){
  document.body.style.background='radial-gradient(ellipse at 50% 105%,'+light+','+dark+' 48%,#100e36 98%)'
  tip.textContent=help
  announce('第 '+(level+1)+' 关 · '+name,2)
- add(0,1,[1,3,4][level])
+ if(battle()){summon();return}
+ add(0,1,[1,3,4,0,1][level])
  if(level){pop(0,1,42);tone(523);tone(784,.3,.15)}
 }
 function wave(){
  n++
  const width=Math.min(W-.55,5),storm=level===2&&time<6
- spawn=storm?.36:[.83,.73,.62][level]
+ spawn=level===4?.45:storm?.36:[.83,.73,.62][level]
  let x=(Math.random()*2-1)*width
  let type=n%11===5?1:n%8===3?4:n%6===0&&level?3:n%4===0?2:0
  if(level===1)x=Math.sin(n*.85)*width*.85
  if(level===2)x=((n%7)/3-1)*width
+ if(level===4){
+  x=Math.sin(n*.58)*width*.84
+  if(n%3===0)add(-x,5.6,2)
+ }
  if(level&&n%5===2&&!storm)add(x>0?-width*.72:width*.72,5.25,5)
  add(x,5.25,storm&&n%2?2:type)
  if(storm)add(x>0?-width*.8:width*.8,5.5,0)
 }
 function pickup(type){
+ if(battle()){
+  if(type===3)shield=1
+  if(type===4)rapid=5
+  tone(850);return 0
+ }
  if(type===5){
   if(shield){shield=0;announce('护盾挡住了刺球！');tone(760)}
   else{combo=0;announce('连击中断，再接一颗！');tone(140)}
@@ -77522,7 +77535,8 @@ function pickup(type){
  return gain
 }
 function hud(){
- clock.textContent=(level+1)+'/3 · '+Math.ceil(time)+' 秒'
+ if(battle())return
+ clock.textContent=(level+1)+'/6 · '+Math.ceil(time)+' 秒'
  $('#bar').style.width=time*5+'%'
  aura.visible=!!shield
  let active=[magnet>0?'🌈 吸星 '+Math.ceil(magnet):'',doubleTime>0?'💫 双倍 '+Math.ceil(doubleTime):'',shield?'🛡️ 护盾':'',combo>1?combo+' 连击':''].filter(Boolean)
@@ -77530,11 +77544,112 @@ function hud(){
  score.textContent='⭐ '+points
  $('#mission').textContent=(points-stageScore>=15?'🏅 已获得奖牌':'🏅 '+(points-stageScore)+' / 15 分')+'　'+(combo>=5?'连击加倍！':'连接 5 颗翻倍')
  if(!time){
-  if(level<2)nextStage(level+1)
+  if(level<5)nextStage(level+1)
   else{aura.visible=false;$('#mission').textContent='';finish()}
  }
 }
-
+let boss=null,shots=[],hp,maxHP,lives,fire,attack,round,age,invul,beam=null,beamTime,rapid,enraged,checkpoint
+const battle=()=>level===3||level===5
+function resetBattle(){
+ if(boss)clear(boss)
+ if(beam)clear(beam)
+ boss=beam=null;shots.forEach(clear);shots=[]
+ ship.visible=true;$('#bar').style.background='#67ffe5'
+}
+function summon(){
+ boss=new T.Group();scene.add(boss)
+ const final=level===5,body=final?0x732de1:0xe75129
+ function blob(x,y,z,a,b,c,color){
+  let m=mesh(ball,color,boss);m.position.set(x,y,z);m.scale.set(a,b,c);return m
+ }
+ blob(0,0,0,1,.77,.58,body)
+ blob(0,-.06,.28,.81,.47,.41,0x221737)
+ for(let k of [-1,1]){
+  blob(k*.32,-.02,.69,.165,.071,.05,0xffe853).rotation.z=k*.45
+  if(final){
+   for(let j=0;j<3;j++)blob(k*(1.03+j*.19),.36-j*.32,-.12,.59-j*.08,.22,.18,j===1?0xcd65ff:body).rotation.z=k*.51
+   let horn=mesh(new T.ConeGeometry(.23,.75,12),0xffb524,boss)
+   horn.position.set(k*.66,.77,0);horn.rotation.z=-k*.4
+  }else{
+   blob(k*1.04,-.12,0,.28,.14,.15,0xffa228)
+   for(let j of [-1,1])blob(k*1.31,j*.19,0,.32,.18,.3,0xff663d).rotation.z=k*j*.46
+  }
+ }
+ let gem=mesh(star,0xffce39,boss);gem.scale.setScalar(.24);gem.position.set(0,.53,.48)
+ boss.position.y=1.75
+ maxHP=hp=final?48:30;lives=5;fire=round=age=invul=rapid=0;attack=1.6;enraged=false
+ time=Infinity;shield=1;magnet=doubleTime=0;checkpoint=points
+ $('#bar').style.background='#ff547d';announce(stages[level][0]+' 来袭！',1.6)
+}
+function projectile(x,y,vx,enemy){
+ let m=mesh(ball,enemy?0xff1847:0x60fafa)
+ m.material.emissive.setHex(enemy?0x9a0010:0x119999)
+ m.position.set(x,y,.2);m.scale.setScalar(enemy?.17:.078)
+ if(!enemy)m.scale.y=.3
+ m.userData={vx,enemy};shots.push(m)
+}
+function hurt(){
+ if(invul>0)return
+ invul=1.35
+ if(shield){shield=0;announce('护盾挡住了攻击！',.8);tone(370);return}
+ lives--;combo=0;pop(ship.position.x,-3,15);tone(118,.35);announce('快躲开红色攻击！',.85)
+}
+function fight(dt){
+ age+=dt;invul-=dt;rapid-=dt
+ ship.visible=invul<=0||Math.sin(age*23)>-.25
+ let final=level===5,span=Math.max(.35,Math.min(4,W-1.18))
+ boss.scale.setScalar(Math.min(.89,W*.37))
+ let p=boss.position
+ p.x=span*Math.sin(age*(final?.94:.73));p.y=1.7+.17*Math.cos(age*2)
+ boss.rotation.z=.1*Math.sin(age*4)
+ if(hp<=maxHP/2&&!enraged){enraged=true;announce('狂暴模式！攻击加速');tone(170,.4)}
+ if((fire-=dt)<=0){
+  fire=rapid>0?.115:.21
+  projectile(ship.position.x,-2.6,0,false)
+  if(rapid>0)for(let k of [-1,1])projectile(ship.position.x,-2.6,k*2.7,false)
+ }
+ if((attack-=dt)<=0){
+  attack=(final?1.65:2.05)*(enraged?.79:1);round++
+  if(final&&round%2===0&&!beam){
+   beam=mesh(new T.BoxGeometry(1,10,.01),0xff2148)
+   beam.material.transparent=true;beam.position.x=ship.position.x;beamTime=1.25
+   announce('离开红色光柱！',1);tone(220,.5)
+  }else{
+   let aim=(ship.position.x-p.x)*.75
+   for(let k of (enraged?[-2,-1,0,1,2]:[-1,0,1]))projectile(p.x,p.y-.4,aim+k*1.65,true)
+  }
+  if(round%2)add(p.x,1.1,round%4===1?4:3)
+ }
+ if(beam){
+  beamTime-=dt;beam.material.opacity=beamTime>.32?.18:.9
+  if(beamTime<=.32&&Math.abs(ship.position.x-beam.position.x)<.68)hurt()
+  if(beamTime<=0){clear(beam);beam=null}
+ }
+ for(let m of [...shots]){
+  let q=m.position,{enemy,vx}=m.userData;q.y+=dt*(enemy?-3.35:10);q.x+=vx*dt
+  if(enemy&&Math.abs(q.y+3.18)<.55&&Math.abs(q.x-ship.position.x)<.49)hurt()
+  else if(!enemy&&Math.abs(q.y-p.y)<.64&&Math.abs(q.x-p.x)<boss.scale.x*1.12){
+   hp--;pop(q.x,q.y,3);tone(560+hp*3,.055)
+  }else if(Math.abs(q.y)<5.5)continue
+  clear(m);shots.splice(shots.indexOf(m),1)
+ }
+ clock.textContent=(level+1)+'/6 · BOSS'
+ $('#bar').style.width=Math.max(0,hp/maxHP*100)+'%'
+ $('#mission').textContent='❤️'.repeat(Math.max(0,lives))+'　'+stages[level][0]+' '+Math.max(0,hp)+'/'+maxHP
+ msg.textContent=notice>0?caption:[shield?'🛡 护盾':'',rapid>0?'三连发 '+Math.ceil(rapid)+' 秒':'对准它，自动开火'].join(' ')
+ aura.visible=!!shield;score.textContent='⭐ '+points
+ if(hp<=0){
+  pop(p.x,p.y,90);points+=final?200:100;medals++;score.textContent='⭐ '+points
+  resetBattle();aura.visible=false;$('#mission').textContent='';shield=0
+  if(final)finish()
+  else{nextStage(4);announce('击败大钳王！+100 分',2)}
+ }else if(!lives){
+  resetBattle();drops.forEach(clear);drops=[];aura.visible=false;phase='retry';panel.hidden=false
+  $('h1').textContent='再来挑战！';$('p').textContent='保留之前的关卡，接金环开启三连发';play.textContent='重试本关'
+  msg.textContent=$('#mission').textContent='';goal=0
+ }
+}
+$('#rush').onclick=()=>start(3)
 function add(x,y,type=0){
 let m=new T.Group();scene.add(m);m.position.set(x,y,0)
 if(type===3){
@@ -77552,15 +77667,16 @@ if(type===3){
  for(let k of [-1,1]){let eye=mesh(ball,0xfffcca,m);eye.position.set(.12*k,.03,.3);eye.scale.set(.09,.038,.04);eye.rotation.z=k*.5}
 }else if(type===1){for(let j=0;j<4;j++){let arc=mesh(new T.TorusGeometry(.21+j*.075,.045,8,32,Math.PI),colors[j],m);arc.position.y=-.1}}
 else{let h=mesh(star,type===2?0xff57ac:0xffc21a,m);h.scale.setScalar(.34);for(let k of [-1,1]){let eye=mesh(ball,0x371744,m);eye.scale.set(.033,.055,.03);eye.position.set(.085*k,.02,.104)}}
-m.userData={type,speed:2.55+level*.5+Math.random()*.3};drops.push(m)}
+m.userData={type,speed:battle()?2.3:2.55+level*.5+Math.random()*.3};drops.push(m)}
 function clear(m){scene.remove(m);m.traverse(o=>{if(o.material)o.material.dispose();if(o.geometry&&o.geometry!==ball&&o.geometry!==star)o.geometry.dispose()})}
 function pop(x,y,count){for(let j=0;j<count;j++){let m=mesh(star,colors[j%4]);m.scale.setScalar(.035+Math.random()*.06);m.position.set(x,y,1);m.userData={x:Math.random()*6-3,y:Math.random()*6,life:.8};burst.push(m)}}
-function start(){
+function start(first=0){
 if(!ctx&&window.AudioContext)ctx=new AudioContext();ctx?.resume()
-drops.forEach(clear);drops=[];phase='run';panel.hidden=true;points=combo=best=magnet=n=0;medals=shield=doubleTime=0;goal=0;score.textContent='⭐ 0';msg.textContent='';nextStage(0);hud();tone(440);tone(660,.2,.1)}
+drops.forEach(clear);drops=[];phase='run';$('#rush').hidden=true;panel.hidden=true;points=combo=best=magnet=n=0;medals=shield=doubleTime=0;goal=0;score.textContent='⭐ 0';msg.textContent='';nextStage(first);hud();tone(440);tone(660,.2,.1)}
 function finish(){phase='chest';record=Math.max(points,record);try{localStorage.bunnyBest=record}catch{}
-panel.hidden=false;$('h1').textContent=points+' 分 · '+medals+' 枚奖牌';$('p').textContent='最高连击 '+best+' 次　·　最佳成绩 '+record+' 分';play.textContent='🎁 打开宝箱';msg.textContent='';tip.textContent='三关完成！打开宝箱给小兔换装';drops.forEach(clear);drops=[];goal=0;[392,494,587,784].forEach((f,i)=>tone(f,.4,i*.12))}
+panel.hidden=false;$('h1').textContent=points+' 分 · '+medals+' 枚奖牌';$('p').textContent='最高连击 '+best+' 次　·　最佳成绩 '+record+' 分';play.textContent='🎁 打开宝箱';msg.textContent='';tip.textContent='击败暗翼魔王！打开宝箱给小兔换装';drops.forEach(clear);drops=[];goal=0;[392,494,587,784].forEach((f,i)=>tone(f,.4,i*.12))}
 play.onclick=()=>{
+if(phase==='retry'){points=checkpoint;panel.hidden=true;phase='run';nextStage(level);return}
 if(phase!=='chest')return start()
 phase='prize';if(reward){ship.remove(reward);clear(reward)}
 reward=new T.Group();ship.add(reward);let j=Math.floor(Math.random()*4)
@@ -77575,7 +77691,7 @@ let dt=Math.min(.05,(t-last)/1000);last=t;let run=phase==='run'
 sky.rotation.z=t*.000015
 if(run){time=Math.max(0,time-dt);magnet=Math.max(0,magnet-dt);doubleTime=Math.max(0,doubleTime-dt);notice-=dt
 goal+=dt*10*((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))
-if((spawn-=dt)<0&&time>1.9)wave()}
+if(!battle()&&(spawn-=dt)<0&&time>1.9)wave()}
 let s=run?Math.min(.43,W*.21):Math.min(.72,W*.35)
 ship.scale.setScalar(s);goal=T.MathUtils.clamp(goal,-W+2*s,W-2*s)
 ship.position.x+=(goal-ship.position.x)*(1-Math.exp(-dt*14));ship.position.y=run?-3.74:-3.34+.08*Math.sin(t*.003);ship.rotation.z=T.MathUtils.clamp((ship.position.x-goal)*.19,-.26,.26);ship.rotation.y=.16*Math.sin(t*.002)
@@ -77590,7 +77706,7 @@ if(gain){
 let label=document.createElement('i');label.textContent='+'+gain;label.style.cssText='left:'+((p.x/W+1)*50)+'%;top:70%';document.body.append(label);setTimeout(()=>label.remove(),800)}
 }else if(p.y< -5.3){if(v.type!==5&&!shield)combo=0}else continue
 drops.splice(drops.indexOf(m),1);clear(m)}
-if(run)hud()
+if(run){if(battle())fight(dt);else hud()}
 for(let m of [...burst]){let b=m.userData;m.position.x+=dt*b.x;m.position.y+=dt*b.y;b.y-=dt*9;m.rotation.z+=dt*6;if((b.life-=dt)<0){clear(m);burst.splice(burst.indexOf(m),1)}}
 r.render(scene,cam);requestAnimationFrame(frame)}
 for(let i of [-1,1]){add(i*W*.64,-1.36,i===1?2:0);add(i*W*.68,3.02)}
