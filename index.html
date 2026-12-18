@@ -2,9 +2,10 @@
 <style>
 body{margin:0;height:100dvh;background:radial-gradient(ellipse at 50% 100%,#ac63cc,#42388d 48%,#100e36 96%);color:white;text-align:center;font:bold 18px system-ui;overflow:hidden;touch-action:none;user-select:none}
 canvas,main{position:absolute;inset:0}main{pointer-events:none;z-index:2}header{display:flex;justify-content:space-between;padding:2vh 4vw;align-items:center}b,button{border:1px solid #ffffff44;padding:10px 18px;border-radius:30px;background:#191545cc;color:white;font:inherit}button{cursor:pointer;pointer-events:auto}section{position:absolute;top:17%;width:100%;text-shadow:0 4px 10px #271065}h1{font-size:clamp(32px,7vw,72px);margin:1vh 0;letter-spacing:.04em;color:#fff3b7;text-shadow:0 5px #c4537a,0 9px 20px #291658}p{font-size:clamp(16px,2.5vw,22px)}#play{background:#ffdc57;color:#35204b;box-shadow:0 6px #ed8550;font-size:24px;padding:12px 42px}#play:active{transform:translateY(4px)}#msg{color:#fff293;font-size:26px;text-shadow:0 2px 6px #321145}#bar{height:5px;background:#67ffe5;width:100%}#tip{position:absolute;bottom:3%;width:100%;font-size:15px}i{position:absolute;pointer-events:none;color:#ffe469;font-size:26px;text-shadow:0 2px #732350;animation:up .75s forwards}@keyframes up{to{transform:translateY(-70px);opacity:0}}
-#mission{font-size:14px;color:#a6fff4}#msg{font-size:clamp(15px,3vw,23px);margin-top:6px}#tip{font-size:clamp(13px,2.4vw,17px)}@media(max-width:530px){header{font-size:15px}b,button{padding:8px 12px}p{font-size:14px}h1{font-size:29px}}@media(max-height:520px){section{top:13%}h1{font-size:26px}p{margin:4px}#play{font-size:18px;padding:6px 20px}header{padding:1vh 4vw;font-size:14px}#tip{bottom:1%}}#rush{background:#772565;border:2px solid #ff91cc;font-size:17px;padding:13px 16px}#rush[hidden]{display:none}@media(max-width:460px){#play,#rush{font-size:17px;padding:11px 13px}#mission{font-size:12px}}</style>
-<main><div id="bar"></div><header><b id="score">⭐ 0</b><span id="clock">六关挑战</span><button id="sound">音效 开</button></header><div id="mission"></div><div id="msg"></div>
-<section><h1>小兔接星星</h1><p>左右移动接星星，挑战两大魔王！</p><button id="play">开始玩</button> <button id="rush">直达 Boss 战</button></section><div id="tip">移动鼠标 · 手指滑动 · 方向键</div></main>
+#mission{font-size:14px;color:#a6fff4}#msg{font-size:clamp(15px,3vw,23px);margin-top:6px}#tip{font-size:clamp(13px,2.4vw,17px)}@media(max-width:530px){header{font-size:15px}b,button{padding:8px 12px}p{font-size:14px}h1{font-size:29px}}@media(max-height:520px){section{top:13%}h1{font-size:26px}p{margin:4px}#play{font-size:18px;padding:6px 20px}header{padding:1vh 4vw;font-size:14px}#tip{bottom:1%}}#rush{background:#772565;border:2px solid #ff91cc;font-size:17px;padding:13px 16px}#rush[hidden]{display:none}@media(max-width:460px){#play,#rush{font-size:17px;padding:11px 13px}#mission{font-size:12px}}#skills:not([hidden]){position:fixed;bottom:1.5%;width:100%;display:flex;align-items:center;justify-content:center;gap:3vw}#skills button,#elite{font-size:clamp(13px,2vw,17px);padding:10px 13px;border:2px solid #98fff6;background:#124561}#boost,#elite{background:#842462!important;border-color:#ffacea!important}#gun{font-size:clamp(12px,2vw,17px);text-shadow:0 2px 4px #000}#skills button:active{transform:scale(.94)}@media(max-width:490px){#play,#rush,#elite,#skills button{font-size:13px;padding:9px 7px}#skills:not([hidden]){gap:6px}#mission{font-size:11px}}@media(max-height:520px){#skills button{padding:5px 8px}#skills:not([hidden]){bottom:0}} </style>
+<main><div id="bar"></div><header><b id="score">⭐ 0</b><span id="clock">九关挑战</span><button id="sound">音效 开</button></header><div id="mission"></div><div id="msg"></div>
+<section><h1>小兔接星星</h1><p>左右移动接星星，升级武器，挑战五大魔王！</p><button id="play">开始玩</button> <button id="rush">直达 Boss 战</button> <button id="elite">新 Boss</button></section>
+<div id="skills" hidden><button id="nova">冲击波 Q</button><span id="gun"></span><button id="boost">修复爆发 E</button></div><div id="tip">移动鼠标 · 手指滑动 · 方向键</div></main>
 <script>const exports={};(function(){/**
  * @license
  * Copyright 2010-2025 Three.js Authors
@@ -77480,7 +77481,10 @@ const stages=[
  ['金色流星雨','#ff8656','#802969','接金环得双倍分，最后 6 秒星星大爆发'],
  ['大钳王','#fc6e50','#712052','躲开红球，接金环开启三连发'],
  ['极光隧道','#2befba','#175181','沿着波浪接星星，注意两侧刺球'],
- ['暗翼魔王','#dd2574','#421471','避开红色光柱，蓝水晶可以挡一次攻击']
+ ['暗翼魔王','#dd2574','#421471','避开红色光柱，蓝水晶可以挡一次攻击'],
+ ['冰晶女王','#46deff','#144e9c','穿过冰弹间隙'],
+ ['熔岩机甲','#ff8936','#851834','躲开双炮'],
+ ['星蚀皇帝','#ef3378','#392475','避开光柱']
 ]
 let level=0,shield=0,doubleTime=0,notice=0,caption='',stageScore=0,medals=0
 const aura=mesh(new T.TorusGeometry(2.38,.055,10,60),0x69ffff,ship)
@@ -77536,7 +77540,7 @@ function pickup(type){
 }
 function hud(){
  if(battle())return
- clock.textContent=(level+1)+'/6 · '+Math.ceil(time)+' 秒'
+ clock.textContent=(level+1)+'/9 · '+Math.ceil(time)+' 秒'
  $('#bar').style.width=time*5+'%'
  aura.visible=!!shield
  let active=[magnet>0?'🌈 吸星 '+Math.ceil(magnet):'',doubleTime>0?'💫 双倍 '+Math.ceil(doubleTime):'',shield?'🛡️ 护盾':'',combo>1?combo+' 连击':''].filter(Boolean)
@@ -77544,13 +77548,90 @@ function hud(){
  score.textContent='⭐ '+points
  $('#mission').textContent=(points-stageScore>=15?'🏅 已获得奖牌':'🏅 '+(points-stageScore)+' / 15 分')+'　'+(combo>=5?'连击加倍！':'连接 5 颗翻倍')
  if(!time){
-  if(level<5)nextStage(level+1)
+  if(level<8)nextStage(level+1)
   else{aura.visible=false;$('#mission').textContent='';finish()}
  }
 }
+const guns=['星弹','双联炮','追踪炮','重型追踪炮','极光炮']
+const tints=[0x60fafa,0xffdc49,0xba92ff,0xff8c37,0x64ff98]
+let tier=0,cool=[0,0],pulse=null,assist=0
+const controls=$('#skills'),buttons=[$('#nova'),$('#boost')]
+function cast(i){
+ if(!boss||phase!=='run'||cool[i]>0)return
+ cool[i]=i?13:9
+ if(i){
+  lives=Math.min(5,lives+1);rapid=5;invul=2
+  announce('修复 +1 · 火力全开！');tone(660);tone(990,.25,.12)
+ }else{
+  for(let m of shots)if(m.userData.enemy)clear(m)
+  shots=shots.filter(m=>!m.userData.enemy)
+  if(beam){clear(beam);beam=null}
+  hp-=Math.ceil(maxHP*.12);invul=Math.max(invul,1)
+  pulse=mesh(new T.TorusGeometry(1,.035,8,80),0x5affff)
+  pulse.position.set(ship.position.x,-3,.5);pulse.material.transparent=true
+  announce('冲击波 · 弹幕消除！');tone(180,.45);pop(boss.position.x,boss.position.y,25)
+ }
+}
+buttons.forEach((b,i)=>b.onclick=()=>cast(i))
+addEventListener('keydown',e=>{
+ if(!boss||e.repeat)return
+ if(['Space','KeyQ','KeyE'].includes(e.code)){e.preventDefault();cast(e.code==='KeyE'?1:0)}
+})
+function skills(dt){
+ if(pulse){
+  pulse.scale.addScalar(dt*16);pulse.material.opacity=Math.max(0,1-pulse.scale.x/11)
+  if(pulse.scale.x>=11){clear(pulse);pulse=null}
+ }
+ for(let i=0;i<2;i++){
+  cool[i]=Math.max(0,cool[i]-dt)
+  buttons[i].textContent=(i?'修复爆发':'冲击波')+' '+(cool[i]?Math.ceil(cool[i])+'s':i?'E':'Q')
+  buttons[i].style.opacity=cool[i]?.58:1
+ }
+}
+function decorate(blob){
+ const color=[0x28eeff,0xff8925,0xff408b][level-6]
+ for(let k of [-1,1]){
+  if(level===6){
+   for(let j=0;j<4;j++){
+    let ice=mesh(new T.OctahedronGeometry(.32),j%2?0xe4ffff:color,boss)
+    ice.scale.y=2.15;ice.rotation.z=-k*(.35+j*.43)
+    ice.position.set(k*(.55+.24*j),.65-j*.38,-.05)
+   }
+  }else if(level===7){
+   blob(k*1.08,0,0,.46,.55,.4,0x421845)
+   for(let j of [-1,1]){
+    blob(k*1.25,j*.31,.32,.32,.26,.3,0xff5627)
+    blob(k*1.25,j*.31,.57,.18,.15,.1,0xffeb58)
+   }
+  }else{
+   for(let j=0;j<5;j++){
+    let wing=mesh(new T.ConeGeometry(.23,1.23,7),j%2?0xffcb54:color,boss)
+    wing.rotation.z=-k*(.72+j*.31);wing.position.set(k*(1.08+.15*Math.sin(j)),.6-j*.29,-.15)
+   }
+   let ring=mesh(new T.TorusGeometry(1.09,.05,10,64),0xffdd69,boss)
+   ring.rotation.x=k*.65;ring.position.z=-.5
+  }
+ }
+}
+function barrage(p){
+ if(level===6||level===8&&round%3===1){
+  let gap=Math.sin(round*2)*Math.min(W*.56,3)
+  for(let x=-Math.min(W,6);x<=Math.min(W,6);x+=.73)
+   if(Math.abs(x-gap)>1.1)projectile(x,2.9,0,true)
+  announce('穿过冰弹空隙！',.75)
+ }else{
+  for(let k of [-1,1]){
+   let x=p.x+k*.95
+   for(let j of [-1,0,1])projectile(x,p.y,(ship.position.x-x)*.66+j*1.85,true)
+  }
+ }
+}
+$('#elite').onclick=()=>start(6)
 let boss=null,shots=[],hp,maxHP,lives,fire,attack,round,age,invul,beam=null,beamTime,rapid,enraged,checkpoint
-const battle=()=>level===3||level===5
+const battle=()=>level===3||level>=5
 function resetBattle(){
+ controls.hidden=true;tip.hidden=false
+ if(pulse){clear(pulse);pulse=null}
  if(boss)clear(boss)
  if(beam)clear(beam)
  boss=beam=null;shots.forEach(clear);shots=[]
@@ -77558,7 +77639,10 @@ function resetBattle(){
 }
 function summon(){
  boss=new T.Group();scene.add(boss)
- const final=level===5,body=final?0x732de1:0xe75129
+ tier=level===3?0:level-4
+ cool=[0,0];controls.hidden=false;tip.hidden=true
+ $('#gun').textContent='Lv.'+(tier+1)+' '+guns[tier]
+ const final=level===5,body=[0xe75129,0x732de1,0x199cde,0xe54a21,0x56238e][tier]
  function blob(x,y,z,a,b,c,color){
   let m=mesh(ball,color,boss);m.position.set(x,y,z);m.scale.set(a,b,c);return m
  }
@@ -77566,6 +77650,7 @@ function summon(){
  blob(0,-.06,.28,.81,.47,.41,0x221737)
  for(let k of [-1,1]){
   blob(k*.32,-.02,.69,.165,.071,.05,0xffe853).rotation.z=k*.45
+  if(level>=6)continue
   if(final){
    for(let j=0;j<3;j++)blob(k*(1.03+j*.19),.36-j*.32,-.12,.59-j*.08,.22,.18,j===1?0xcd65ff:body).rotation.z=k*.51
    let horn=mesh(new T.ConeGeometry(.23,.75,12),0xffb524,boss)
@@ -77575,14 +77660,15 @@ function summon(){
    for(let j of [-1,1])blob(k*1.31,j*.19,0,.32,.18,.3,0xff663d).rotation.z=k*j*.46
   }
  }
+ if(level>=6)decorate(blob)
  let gem=mesh(star,0xffce39,boss);gem.scale.setScalar(.24);gem.position.set(0,.53,.48)
  boss.position.y=1.75
- maxHP=hp=final?48:30;lives=5;fire=round=age=invul=rapid=0;attack=1.6;enraged=false
+ maxHP=hp=[30,78,142,248,385][tier];lives=5;fire=round=age=invul=rapid=0;attack=1.6;enraged=false
  time=Infinity;shield=1;magnet=doubleTime=0;checkpoint=points
  $('#bar').style.background='#ff547d';announce(stages[level][0]+' 来袭！',1.6)
 }
 function projectile(x,y,vx,enemy){
- let m=mesh(ball,enemy?0xff1847:0x60fafa)
+ let m=mesh(ball,enemy?0xff1847:tints[tier])
  m.material.emissive.setHex(enemy?0x9a0010:0x119999)
  m.position.set(x,y,.2);m.scale.setScalar(enemy?.17:.078)
  if(!enemy)m.scale.y=.3
@@ -77595,26 +77681,29 @@ function hurt(){
  lives--;combo=0;pop(ship.position.x,-3,15);tone(118,.35);announce('快躲开红色攻击！',.85)
 }
 function fight(dt){
- age+=dt;invul-=dt;rapid-=dt
+ skills(dt);age+=dt;invul-=dt;rapid-=dt
  ship.visible=invul<=0||Math.sin(age*23)>-.25
- let final=level===5,span=Math.max(.35,Math.min(4,W-1.18))
+ let final=level===8,span=Math.max(.35,Math.min(4,W-1.18))
  boss.scale.setScalar(Math.min(.89,W*.37))
  let p=boss.position
- p.x=span*Math.sin(age*(final?.94:.73));p.y=1.7+.17*Math.cos(age*2)
+ p.x=span*Math.sin(age*(.73+tier*.093));p.y=1.7+.17*Math.cos(age*2)
  boss.rotation.z=.1*Math.sin(age*4)
  if(hp<=maxHP/2&&!enraged){enraged=true;announce('狂暴模式！攻击加速');tone(170,.4)}
  if((fire-=dt)<=0){
-  fire=rapid>0?.115:.21
-  projectile(ship.position.x,-2.6,0,false)
+  fire=(rapid>0?.115:.21)*(1-.055*tier)
+  if(!tier)projectile(ship.position.x,-2.6,0,false)
+  else for(let k of [-1,1])projectile(ship.position.x+k*.21,-2.6,0,false)
+  if(tier===4)projectile(ship.position.x,-2.5,0,false)
   if(rapid>0)for(let k of [-1,1])projectile(ship.position.x,-2.6,k*2.7,false)
  }
  if((attack-=dt)<=0){
-  attack=(final?1.65:2.05)*(enraged?.79:1);round++
-  if(final&&round%2===0&&!beam){
+  attack=[2.05,1.65,1.54,1.43,1.32][tier]*(enraged?.79:1);round++
+  if((level===5&&round%2===0||final&&round%3===0)&&!beam){
    beam=mesh(new T.BoxGeometry(1,10,.01),0xff2148)
    beam.material.transparent=true;beam.position.x=ship.position.x;beamTime=1.25
    announce('离开红色光柱！',1);tone(220,.5)
-  }else{
+  }else if(level>=6)barrage(p)
+  else{
    let aim=(ship.position.x-p.x)*.75
    for(let k of (enraged?[-2,-1,0,1,2]:[-1,0,1]))projectile(p.x,p.y-.4,aim+k*1.65,true)
   }
@@ -77627,25 +77716,29 @@ function fight(dt){
  }
  for(let m of [...shots]){
   let q=m.position,{enemy,vx}=m.userData;q.y+=dt*(enemy?-3.35:10);q.x+=vx*dt
+  if(!enemy&&tier>=2)q.x+=(p.x-q.x)*(1-Math.exp(-dt*3.8))
   if(enemy&&Math.abs(q.y+3.18)<.55&&Math.abs(q.x-ship.position.x)<.49)hurt()
   else if(!enemy&&Math.abs(q.y-p.y)<.64&&Math.abs(q.x-p.x)<boss.scale.x*1.12){
-   hp--;pop(q.x,q.y,3);tone(560+hp*3,.055)
+   hp-=tier>=3?2:1;pop(q.x,q.y,3);tone(560+hp*3,.055)
   }else if(Math.abs(q.y)<5.5)continue
   clear(m);shots.splice(shots.indexOf(m),1)
  }
- clock.textContent=(level+1)+'/6 · BOSS'
+ clock.textContent=(level+1)+'/9 · BOSS'
  $('#bar').style.width=Math.max(0,hp/maxHP*100)+'%'
  $('#mission').textContent='❤️'.repeat(Math.max(0,lives))+'　'+stages[level][0]+' '+Math.max(0,hp)+'/'+maxHP
- msg.textContent=notice>0?caption:[shield?'🛡 护盾':'',rapid>0?'三连发 '+Math.ceil(rapid)+' 秒':'对准它，自动开火'].join(' ')
+ msg.textContent=notice>0?caption:[shield?'🛡 护盾':'',rapid>0?'火力全开 '+Math.ceil(rapid)+' 秒':'对准它，自动开火'].join(' ')
  aura.visible=!!shield;score.textContent='⭐ '+points
  if(hp<=0){
-  pop(p.x,p.y,90);points+=final?200:100;medals++;score.textContent='⭐ '+points
+  pop(p.x,p.y,90);points+=(tier+1)*100;medals++;score.textContent='⭐ '+points
   resetBattle();aura.visible=false;$('#mission').textContent='';shield=0
   if(final)finish()
-  else{nextStage(4);announce('击败大钳王！+100 分',2)}
+  else{
+   const won=stages[level][0],upgrade=guns[tier+1]
+   nextStage(level+1);announce('击败'+won+' · 升级为'+upgrade,2)
+  }
  }else if(!lives){
   resetBattle();drops.forEach(clear);drops=[];aura.visible=false;phase='retry';panel.hidden=false
-  $('h1').textContent='再来挑战！';$('p').textContent='保留之前的关卡，接金环开启三连发';play.textContent='重试本关'
+  $('h1').textContent='再来挑战！';$('p').textContent='保留之前的关卡，用冲击波清除弹幕';play.textContent='重试本关'
   msg.textContent=$('#mission').textContent='';goal=0
  }
 }
@@ -77672,9 +77765,9 @@ function clear(m){scene.remove(m);m.traverse(o=>{if(o.material)o.material.dispos
 function pop(x,y,count){for(let j=0;j<count;j++){let m=mesh(star,colors[j%4]);m.scale.setScalar(.035+Math.random()*.06);m.position.set(x,y,1);m.userData={x:Math.random()*6-3,y:Math.random()*6,life:.8};burst.push(m)}}
 function start(first=0){
 if(!ctx&&window.AudioContext)ctx=new AudioContext();ctx?.resume()
-drops.forEach(clear);drops=[];phase='run';$('#rush').hidden=true;panel.hidden=true;points=combo=best=magnet=n=0;medals=shield=doubleTime=0;goal=0;score.textContent='⭐ 0';msg.textContent='';nextStage(first);hud();tone(440);tone(660,.2,.1)}
+drops.forEach(clear);drops=[];phase='run';$('#elite').hidden=$('#rush').hidden=true;panel.hidden=true;points=combo=best=magnet=n=0;medals=shield=doubleTime=0;goal=0;score.textContent='⭐ 0';msg.textContent='';nextStage(first);hud();tone(440);tone(660,.2,.1)}
 function finish(){phase='chest';record=Math.max(points,record);try{localStorage.bunnyBest=record}catch{}
-panel.hidden=false;$('h1').textContent=points+' 分 · '+medals+' 枚奖牌';$('p').textContent='最高连击 '+best+' 次　·　最佳成绩 '+record+' 分';play.textContent='🎁 打开宝箱';msg.textContent='';tip.textContent='击败暗翼魔王！打开宝箱给小兔换装';drops.forEach(clear);drops=[];goal=0;[392,494,587,784].forEach((f,i)=>tone(f,.4,i*.12))}
+panel.hidden=false;$('h1').textContent=points+' 分 · '+medals+' 枚奖牌';$('p').textContent='最高连击 '+best+' 次　·　最佳成绩 '+record+' 分';play.textContent='🎁 打开宝箱';msg.textContent='';tip.textContent='击败星蚀皇帝！打开宝箱给小兔换装';drops.forEach(clear);drops=[];goal=0;[392,494,587,784].forEach((f,i)=>tone(f,.4,i*.12))}
 play.onclick=()=>{
 if(phase==='retry'){points=checkpoint;panel.hidden=true;phase='run';nextStage(level);return}
 if(phase!=='chest')return start()
@@ -77683,8 +77776,8 @@ reward=new T.Group();ship.add(reward);let j=Math.floor(Math.random()*4)
 for(let k of [-1,1]){let m=mesh(star,colors[j],reward);m.scale.setScalar(.32);m.position.set(k*.82,2.13,.58)}
 ship.children.filter(o=>o.isMesh&&o.geometry.attributes.position.count>0).forEach(o=>{if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();if(o.geometry.boundingBox.max.x>1.9)o.material.color.setHex(colors[j])})
 $('h1').textContent=['金星','薄荷','蜜桃','紫晶'][j]+'飞碟';$('p').textContent='小兔换上了星星耳饰和新飞碟';play.textContent='再玩一次';pop(0,-1,100);tone(880,.5);tone(1320,.5,.15)}
-onpointermove=onpointerdown=e=>{if(phase==='run')goal=(e.clientX/innerWidth*2-1)*W}
-onkeydown=e=>{keys[e.key]=true;if(e.code==='Space'&&!e.repeat&&phase!=='run'){e.preventDefault();play.click()}}
+onpointermove=onpointerdown=e=>{if(phase==='run'&&!e.target.closest('button'))goal=(e.clientX/innerWidth*2-1)*W}
+onkeydown=e=>{keys[e.key]=true;if(e.code==='Space'&&!e.repeat&&phase!=='run'&&!e.target.closest('button')){e.preventDefault();play.click()}}
 onkeyup=e=>keys[e.key]=false
 function frame(t){
 let dt=Math.min(.05,(t-last)/1000);last=t;let run=phase==='run'
